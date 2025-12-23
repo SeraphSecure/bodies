@@ -6,7 +6,7 @@ import (
 	"github.com/go-playground/mold/v4"
 	"github.com/go-playground/mold/v4/modifiers"
 	"github.com/go-playground/validator/v10"
-	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v3"
 )
 
 var gTransformer = modifiers.New()
@@ -14,9 +14,9 @@ var gValidator = validator.New()
 
 // Parses the body of the request into an instance of T, runs any "mod" transformations on it
 // followed by "validate" validators.
-func ParseModValidate[T any](c *fiber.Ctx) (T, error) {
+func ParseModValidate[T any](c fiber.Ctx) (T, error) {
 	var ret T
-	if err := c.BodyParser(&ret); err != nil {
+	if err := c.Bind().Body(&ret); err != nil {
 		return ret, err
 	}
 	if err := gTransformer.Struct(c.Context(), &ret); err != nil {
@@ -30,9 +30,9 @@ func ParseModValidate[T any](c *fiber.Ctx) (T, error) {
 
 // Parses the body of the request into an instance of T and runs any "mod" transformations on it.
 // This does NOT run any validations on it; see ParseModValidate[T] for that.
-func ParseMod[T any](c *fiber.Ctx) (T, error) {
+func ParseMod[T any](c fiber.Ctx) (T, error) {
 	var ret T
-	if err := c.BodyParser(&ret); err != nil {
+	if err := c.Bind().Body(&ret); err != nil {
 		return ret, err
 	}
 	if err := gTransformer.Struct(c.Context(), &ret); err != nil {
@@ -43,9 +43,9 @@ func ParseMod[T any](c *fiber.Ctx) (T, error) {
 
 // Parses the body of the request into an instance of T and runs any "validate" validators on it.
 // This does NOT run any transformations on it; see ParseModValidate[T] for that.
-func ParseValidate[T any](c *fiber.Ctx) (T, error) {
+func ParseValidate[T any](c fiber.Ctx) (T, error) {
 	var ret T
-	if err := c.BodyParser(&ret); err != nil {
+	if err := c.Bind().Body(&ret); err != nil {
 		return ret, err
 	}
 	if err := gValidator.Struct(&ret); err != nil {
@@ -56,9 +56,9 @@ func ParseValidate[T any](c *fiber.Ctx) (T, error) {
 
 // Parses the body of the request into an instance of T. Does not perform any transformations or
 // validations. See also ParseValidate[T] and ParseModValidate[T].
-func Parse[T any](c *fiber.Ctx) (T, error) {
+func Parse[T any](c fiber.Ctx) (T, error) {
 	var ret T
-	err := c.BodyParser(&ret)
+	err := c.Bind().Body(&ret)
 	return ret, err
 }
 

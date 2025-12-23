@@ -12,7 +12,7 @@ type requestFoo struct {
 	Name string `json:"name" mod:"trim" validate:"required"`
 }
 
-func MyRequest(c *fiber.Ctx) error {
+func MyRequest(c fiber.Ctx) error {
 	body, err := bodies.ParseModValidate[requestFoo](c)
 	if err != nil {
 		return err
