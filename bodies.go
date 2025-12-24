@@ -62,8 +62,47 @@ func Parse[T any](c fiber.Ctx) (T, error) {
 	return ret, err
 }
 
+// Binds the body of the request into an existing out value, runs any "mod" transformations on it
+// followed by "validate" validators.
+func BindModValidate(c fiber.Ctx, out any) error {
+	if err := c.Bind().Body(out); err != nil {
+		return err
+	}
+	if err := gTransformer.Struct(c.Context(), out); err != nil {
+		return err
+	}
+	if err := gValidator.Struct(out); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Binds the body of the request into an existing out value and runs any "mod" transformations on it.
+// This does NOT run any validations on it; see BindModValidate[T] for that.
+func BindMod(c fiber.Ctx, out any) error {
+	if err := c.Bind().Body(out); err != nil {
+		return err
+	}
+	if err := gTransformer.Struct(c.Context(), out); err != nil {
+		return err
+	}
+	return nil
+}
+
+// Binds the body of the request into an existing out value and runs any "validate" validators on it.
+// This does NOT run any transformations on it; see BindModValidate[T] for that.
+func BindValidate(c fiber.Ctx, out any) error {
+	if err := c.Bind().Body(out); err != nil {
+		return err
+	}
+	if err := gValidator.Struct(out); err != nil {
+		return err
+	}
+	return nil
+}
+
 // Runs any "mod" transformations on the given struct, followed by any "validate" validators. To
-// combine this with body parsing as well, see ParseModValidate[T].
+// combine this with body parsing as well, see ParseModValidate[T] or BindModValidate[T].
 func ModValidate(ctx context.Context, v any) error {
 	if err := gTransformer.Struct(ctx, v); err != nil {
 		return err
